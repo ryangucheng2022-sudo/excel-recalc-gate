@@ -1,115 +1,141 @@
 # excel-recalc-gate
 
+[![CI](https://github.com/ryangucheng2022-sudo/excel-recalc-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/ryangucheng2022-sudo/excel-recalc-gate/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ryangucheng2022-sudo/excel-recalc-gate)](https://github.com/ryangucheng2022-sudo/excel-recalc-gate/releases)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 English | [简体中文](README.zh-CN.md)
 
-**A delivery gate for Excel workbooks that contain formulas.** Before you ship a generated `.xlsx`, this tool lints the formulas, recalculates the workbook with headless LibreOffice on a throwaway copy, and reports every formula cell that evaluates to an Excel error — as one JSON verdict. Ship only on `success`.
+**A pre-delivery QA suite for Excel workbooks** (`recalc-check` + `excel-qc` + `excel-diff`).
+Before you ship a generated or edited `.xlsx`/`.xlsm`, lint formulas and workbook structure, measure cell-by-cell blast radius, and recalculate every formula on a throwaway copy with headless LibreOffice — outputting one deterministic JSON verdict. **Ship only on `success`.**
 
-## The problem it solves
+---
 
-Libraries like openpyxl write formulas **without cached values**. Until a real spreadsheet engine opens and recalculates the file, every formula cell is empty when read by pandas, preview panes, PDF converters — and sometimes by your recipient. Worse, some formulas fail *silently*:
+## What It Solves (3-Tool QA Pipeline)
 
-- Dynamic-array functions (`XLOOKUP`, `SORT`, `FILTER`, …) can't be evaluated by LibreOffice at all; a recalc may report zero errors while filling only the anchor cell.
+| Tool / Asset | Role | What It Catches |
+| :--- | :--- | :--- |
+| **`recalc-check`** | Formula Recalculation Gate | Missing `_xlfn.` prefixes, banned dynamic arrays (`XLOOKUP`/`SORT`/`FILTER`), `Print_Area`/`Print_Titles` repair triggers, external links, and any Excel formula errors (`#VALUE!`, `#REF!`, `#DIV/0!`, …) after headless LibreOffice recalculation. |
+| **`excel-qc`** | Structural & Content Audit | `TODO`/`TBD` placeholders, banned dynamic-array formulas, error literals, `Print_Area`, missing `freeze_panes`, missing Notes/Basis sheets (`--require-notes`), and numbers stored as text. |
+| **`excel-diff`** | Blast-Radius Diff | Unintended changes across sheets/cells by comparing both formulas (`data_only=False`) and cached values (`data_only=True`) between `before.xlsx` and `after.xlsx`. |
+| [`docs/delivery-standards.md`](docs/delivery-standards.md) | Modeling & Delivery Checklist | Function compatibility rules, assumption separation, why you must never save a workbook opened with `data_only=True`, and print-area rules. |
+| [`SKILL.md`](SKILL.md) | AI Agent Skill | Ready-to-use pre-delivery gate playbook for Claude Code, Codex, Antigravity, and Cursor. |
+
+```text
+  Build / Edit .xlsx ──► excel-qc (structure/placeholders)
+                              │
+                              ▼
+                         excel-diff (formula & value blast radius)
+                              │
+                              ▼
+                         recalc-check (headless LibreOffice on temp copy)
+                              │
+                              ▼
+                         Ship ONLY on {"status": "success"}
+```
+
+---
+
+## Why This Exists
+
+Libraries like `openpyxl` write formulas **without cached values**. Until a real spreadsheet engine opens and recalculates the file, every formula cell appears blank in `pandas`, preview panes, PDF converters, and mobile viewers. Worse, some failures are *silent*:
+
+- Dynamic-array functions (`XLOOKUP`, `SORT`, `FILTER`, …) cannot be evaluated by LibreOffice; a recalc may report zero errors while filling only the anchor cell.
 - Post-2007 functions (`TEXTJOIN`, `IFS`, `MAXIFS`, …) break unless written with the `_xlfn.` prefix.
 - Formulas with external links (`'[1]Other'!$B$2`) lose their links *and* cached values the moment the file is re-saved.
-- A `Print_Area` defined name emitted by openpyxl can make Excel show a "content needs repair" prompt — root-caused by diffing Excel's own repaired copy of a workbook.
+- A `Print_Area` defined name emitted by `openpyxl` can trigger Excel's "content needs repair" prompt.
 
-If you generate workbooks with scripts or AI agents, these failures reach your reader before they reach you. This gate catches them first.
+---
 
-## Who is it for
+## Who Is It For
 
 | Role | Typical scenarios | What you get |
-|---|---|---|
-| **Finance & FP&A** | Models, budgets, forecasts and board packs built or assembled by scripts | No workbook leaves your desk with uncomputed or error-valued formulas; the gate verdict is a JSON artifact you can attach to your QA trail |
-| **Data analysts & engineers** | Scheduled pipelines that emit `.xlsx` reports for business users | A CI-friendly exit code and machine-readable report: failing cells are named (`Sheet!A3`, `#DIV/0!`), not buried in a GUI |
-| **AI agent builders** | Agents that generate spreadsheets with openpyxl/xlsxwriter | A deterministic pre-delivery check an agent can run and self-repair against — lint rules encode the exact function-compatibility traps agents fall into |
-| **Anyone shipping Excel** | One-off exports you send to people who open them in Excel, WPS or a phone preview | The file your reader opens shows numbers, not blanks — because a real engine has already computed it once |
+| :--- | :--- | :--- |
+| **Finance & FP&A** | Models, budgets, forecasts, and board packs built or assembled by scripts | No workbook leaves your desk with uncomputed or error-valued formulas; JSON verdict attaches cleanly to your QA trail |
+| **Data Analysts & Engineers** | Scheduled pipelines that emit `.xlsx` reports for business users | CI-friendly exit codes and machine-readable reports naming exact failing cells (`Sheet!A3`, `#DIV/0!`) |
+| **AI Agent Builders** | Agents generating or editing workbooks with `openpyxl`/`xlsxwriter` | Deterministic self-repair loop (`excel-qc` → `excel-diff` → `recalc-check`) encoding real compatibility traps |
+| **Anyone Shipping Excel** | Exports opened in Excel, WPS, or mobile previews | Recipients see computed numbers instead of blanks — verified by a real spreadsheet engine |
 
-## How the gate decides
-
-Spreadsheet applications cache formula results inside the file. A workbook can therefore display values that no longer match its formulas — after edits by another tool, a broken external link, or a partial save — and look perfectly fine on screen.
-
-The gate runs three steps on a copy of the workbook:
-
-1. **Lint.** Structural checks first. If the workbook carries external links, re-saving would strip the links and their cached values, so the file is reported instead of rewritten.
-2. **Recompute.** A headless LibreOffice recalculation forces every formula to re-evaluate.
-3. **Read back.** The cached values are read from the recomputed file and scanned for error values (#VALUE!, #REF!, …).
-
-Verdicts: `success` (safe to deliver), `errors_found` (formula errors present after recalculation), `lint_failed` (the file should not be re-saved at all). A delivery workflow should treat anything except `success` as a stop, not a warning.
+---
 
 ## Install
 
 ```bash
-pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git   # provides the `recalc-check` command
+pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
+# Installs: recalc-check, excel-qc, excel-diff
 ```
 
-Full recalculation needs LibreOffice (`soffice`) on PATH; without it the lint still runs and the recalc step reports itself unavailable. Or clone the repo and run `bin/recalc_check.py` directly.
+Or clone and run `python3 bin/recalc_check.py`, `python3 bin/excel_qc.py`, `python3 bin/excel_diff.py` directly.
 
-## Usage
+**Requirements**:
+- Python `3.9+` with `openpyxl>=3.1`
+- LibreOffice (`soffice`) on `PATH` for full recalculation (`excel-qc`, `excel-diff`, and `recalc-check` lint checks work even without `soffice`)
 
-### 1. Formula recalculation gate (`recalc-check`)
+---
+
+## Quick Start
+
+### 1. Formula Recalculation Gate (`recalc-check`)
 
 ```bash
-python3 bin/recalc_check.py report.xlsx
-python3 bin/recalc_check.py report.xlsx --force     # recalc despite external links (accepts losing them)
-python3 bin/recalc_check.py report.xlsx --timeout 120
+recalc-check report.xlsx
+recalc-check report.xlsx --force        # recalc despite external links (accepts losing them)
+recalc-check report.xlsx --timeout 120
 ```
 
-### 2. Structural & content QC (`excel-qc`)
-
-```bash
-python3 bin/excel_qc.py report.xlsx --require-notes --fail-on-warnings
-```
-
-Checks placeholders (`TODO`/`TBD`), banned dynamic arrays, error literals, `Print_Area`, missing `freeze_panes`, and numeric strings stored as text.
-
-### 3. Cell-by-cell blast-radius diff (`excel-diff`)
-
-```bash
-python3 bin/excel_diff.py before.xlsx after.xlsx --allow-sheets Summary --max-changed-cells 25
-```
-
-Compares both formulas and cached values cell by cell so unintended edits cannot slip into production workbooks.
-
-Output is a single JSON object:
+Example JSON output:
 
 ```json
 {"status": "success", "total_formulas": 128, "formulas_checked": 128, "total_errors": 0}
 ```
 
-| status | meaning | exit code |
-|---|---|---|
-| `success` | lint clean and zero error values after recalculation | 0 |
-| `errors_found` | recalculation produced error values; `error_summary` names the cells | 0 |
-| `lint_failed` | banned function, missing `_xlfn.` prefix, or a `Print_Area`/`Print_Titles` defined name | 0 |
-| `refused_external_links` | external-link formulas present and `--force` not given | 2 |
-| `recalc_failed` | the check itself could not run (missing file, LibreOffice failure) | 2 |
+| `status` | Meaning | Exit Code |
+| :--- | :--- | :--- |
+| `success` | Lint clean and zero error values after recalculation | `0` |
+| `errors_found` | Recalculation produced error values; `error_summary` names the cells | `0` |
+| `lint_failed` | Banned function, missing `_xlfn.` prefix, or `Print_Area`/`Print_Titles` defined name | `0` |
+| `refused_external_links` | External-link formulas present and `--force` not given | `2` |
+| `recalc_failed` | Check could not run (missing file or LibreOffice failure) | `2` |
 
-The source file is **never modified** — recalculation happens on a temp copy.
+> The source workbook is **never modified** — recalculation runs on a temporary copy.
 
-## Companion checklist
+### 2. Structural & Content QC (`excel-qc`)
 
-[docs/delivery-standards.md](docs/delivery-standards.md) distills the modeling and editing rules that pair with the gate: which functions to use, how to structure assumptions, why you must never save a workbook opened with `data_only=True`, and why generated workbooks should not carry a print area.
+```bash
+excel-qc report.xlsx --require-notes --fail-on-warnings
+```
 
-## CI
+Checks placeholders (`TODO`/`TBD`), banned dynamic arrays, error literals, `Print_Area`, missing `freeze_panes`, missing Notes/Basis sheet (`--require-notes`), and numeric strings stored as text.
 
-A ready-to-enable GitHub Actions kit lives in `ci/`: two jobs (unit tests, and a real-recalculation job that installs LibreOffice and pushes fixed sample workbooks — clean, error formula, print area, banned dynamic-array function — through the gate). Copy `ci/ci.yml` to `.github/workflows/ci.yml` to enable it.
+### 3. Cell-by-Cell Blast-Radius Diff (`excel-diff`)
 
-## Requirements
+```bash
+excel-diff before.xlsx after.xlsx --allow-sheets Summary --max-changed-cells 25 --max-details 50
+```
 
-- Python 3.9+ with `openpyxl`
-- LibreOffice (`soffice`) on PATH for the recalculation step (lint-only checks work without it)
+Compares both formulas (`data_only=False`) and cached values (`data_only=True`) cell by cell so unintended edits cannot slip into production workbooks.
 
-## Tests
+---
+
+## AI Agent Integration & Standards
+
+- Copy [`SKILL.md`](SKILL.md) and [`docs/delivery-standards.md`](docs/delivery-standards.md) into your AI coding agent (Claude Code, Codex, Antigravity, Cursor) so every generated `.xlsx` passes `excel-qc`, `excel-diff` (when editing an existing file), and `recalc-check` before delivery.
+
+---
+
+## CI & Tests
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) is active on this repository with two jobs: unit tests and a real LibreOffice recalculation check across sample workbooks (clean, error formula, print area, banned dynamic-array function). A reusable template is also kept in [`ci/`](ci/).
 
 ```bash
 python3 -m unittest discover -s tests -v
 # 15 cases: 13 offline lint/QC/diff cases + 2 real-recalc cases (skipped if soffice is absent)
 ```
 
-## Version
+---
 
-v2.0.0 — see [CHANGELOG.md](CHANGELOG.md).
+## Version & License
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+- Version: **v2.0.0** — see [CHANGELOG.md](CHANGELOG.md)
+- License: [MIT](LICENSE)
