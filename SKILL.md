@@ -1,31 +1,24 @@
 # Skill: excel-recalc-gate
 
-Verify any formula-bearing Excel workbook before delivering it.
+Pre-delivery QA suite for generated or edited Excel workbooks (`recalc-check`, `excel-qc`, `excel-diff`).
 
 ## When to use
 
-Before delivering, attaching or publishing any `.xlsx` / `.xlsm` workbook
-that contains formulas and was generated or edited programmatically
-(openpyxl, xlsxwriter, pandas, an agent, …).
+Before delivering, attaching, or publishing any `.xlsx` / `.xlsm` workbook generated or edited programmatically (`openpyxl`, `xlsxwriter`, `pandas`, or an AI agent).
 
 ## Procedure
 
-1. Run: `python3 bin/recalc_check.py <file.xlsx>`
-2. Read the JSON verdict:
-   - `success` → deliver.
-   - `errors_found` → fix the named cells (`error_summary` lists them) and
-     re-run; do not deliver.
-   - `lint_failed` → replace banned functions (`INDEX`/`MATCH` instead of
-     `XLOOKUP`; sort/filter/dedupe in code), add the `_xlfn.` prefix where
-     reported, or remove the print-area defined name; then re-run.
-   - `refused_external_links` → freeze the external-link cells' values
-     first; only re-run with `--force` when losing the links is explicitly
-     acceptable.
-   - `recalc_failed` → the check did not run (missing file / LibreOffice);
-     resolve that before delivering anything.
-3. Never save a workbook that was opened with `data_only=True`.
+1. **Formula recalculation gate**: run `python3 bin/recalc_check.py <file.xlsx>` (`recalc-check`):
+   - `success` → formula cache is valid and error-free.
+   - `errors_found` → fix the named cells (`error_summary`) and re-run.
+   - `lint_failed` → replace banned functions (`INDEX`/`MATCH` instead of `XLOOKUP`), add `_xlfn.` prefixes, or remove `Print_Area`/`Print_Titles` defined names.
+   - `refused_external_links` → freeze linked values first, or pass `--force` only when dropping links is acceptable.
+   - `recalc_failed` → resolve missing file / LibreOffice (`soffice`) before delivering.
+2. **Structural & content QC**: run `python3 bin/excel_qc.py <file.xlsx>` (`excel-qc`, add `--require-notes` if a Notes/Basis sheet is mandatory) to catch placeholders, error literals, missing `freeze_panes`, and text-formatted numbers.
+3. **Blast-radius diff (when editing existing workbooks)**: run `python3 bin/excel_diff.py <before.xlsx> <after.xlsx> [--allow-sheets S1,S2] [--max-changed-cells N]` (`excel-diff`) to verify that only intended cells/sheets changed.
+4. **Never save a workbook opened with `data_only=True`** — it permanently strips all formulas.
 
 ## Notes
 
-- The tool never modifies the source file; recalculation runs on a copy.
-- Full rules: `docs/delivery-standards.md`.
+- All three tools are strictly read-only on source files (`recalc-check` recalculates on a temp copy).
+- Full modeling & editing standards: `docs/delivery-standards.md`.

@@ -46,11 +46,29 @@ Full recalculation needs LibreOffice (`soffice`) on PATH; without it the lint st
 
 ## Usage
 
+### 1. Formula recalculation gate (`recalc-check`)
+
 ```bash
 python3 bin/recalc_check.py report.xlsx
 python3 bin/recalc_check.py report.xlsx --force     # recalc despite external links (accepts losing them)
 python3 bin/recalc_check.py report.xlsx --timeout 120
 ```
+
+### 2. Structural & content QC (`excel-qc`)
+
+```bash
+python3 bin/excel_qc.py report.xlsx --require-notes --fail-on-warnings
+```
+
+Checks placeholders (`TODO`/`TBD`), banned dynamic arrays, error literals, `Print_Area`, missing `freeze_panes`, and numeric strings stored as text.
+
+### 3. Cell-by-cell blast-radius diff (`excel-diff`)
+
+```bash
+python3 bin/excel_diff.py before.xlsx after.xlsx --allow-sheets Summary --max-changed-cells 25
+```
+
+Compares both formulas and cached values cell by cell so unintended edits cannot slip into production workbooks.
 
 Output is a single JSON object:
 
@@ -85,12 +103,12 @@ A ready-to-enable GitHub Actions kit lives in `ci/`: two jobs (unit tests, and a
 
 ```bash
 python3 -m unittest discover -s tests -v
-# 10 cases: 8 lint/verdict cases + 2 real-recalc cases (skipped if soffice is absent)
+# 15 cases: 13 offline lint/QC/diff cases + 2 real-recalc cases (skipped if soffice is absent)
 ```
 
 ## Version
 
-v1.0.0 — see [CHANGELOG.md](CHANGELOG.md).
+v2.0.0 — see [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

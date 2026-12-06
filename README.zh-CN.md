@@ -46,11 +46,29 @@ pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git   
 
 ## 用法
 
+### 1. 公式重算闸门（`recalc-check`）
+
 ```bash
 python3 bin/recalc_check.py report.xlsx
 python3 bin/recalc_check.py report.xlsx --force     # 明知有外部链接仍重算（接受丢链）
 python3 bin/recalc_check.py report.xlsx --timeout 120
 ```
+
+### 2. 结构与内容质量审计（`excel-qc`）
+
+```bash
+python3 bin/excel_qc.py report.xlsx --require-notes --fail-on-warnings
+```
+
+拦截占位文本（`TODO`/`TBD`/待补充）、禁用动态数组函数、公式错误字面值、`Print_Area`、缺冻结窗格及数值被写成文本的问题。
+
+### 3. 逐格影响面对比（`excel-diff`）
+
+```bash
+python3 bin/excel_diff.py before.xlsx after.xlsx --allow-sheets Summary --max-changed-cells 25
+```
+
+同时比对公式（`data_only=False`）与缓存值（`data_only=True`），防止改数误伤其他工作表或单元格。
 
 输出为单个 JSON 对象：
 
@@ -85,12 +103,12 @@ python3 bin/recalc_check.py report.xlsx --timeout 120
 
 ```bash
 python3 -m unittest discover -s tests -v
-# 10 个用例：8 个 lint/裁决用例 + 2 个真实重算用例（无 soffice 时自动跳过）
+# 15 个用例：13 个离线 lint/QC/diff 用例 + 2 个真实重算用例（无 soffice 时自动跳过）
 ```
 
 ## 版本
 
-v1.0.0 —— 见 [CHANGELOG.md](CHANGELOG.md)。
+v2.0.0 —— 见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证
 

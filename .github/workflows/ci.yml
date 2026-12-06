@@ -31,3 +31,5 @@ jobs:
           python bin/recalc_check.py samples/err.xlsx | grep -q '"status": "errors_found"'
           python bin/recalc_check.py samples/printarea.xlsx | grep -q '"status": "lint_failed"'
           python bin/recalc_check.py samples/dynarray.xlsx | grep -q '"status": "lint_failed"'
+          python bin/excel_qc.py samples/ok.xlsx | grep -q '"status": "PASS"'
+          python bin/excel_diff.py samples/ok.xlsx samples/ok.xlsx | grep -q '"changed_cell_count": 0'

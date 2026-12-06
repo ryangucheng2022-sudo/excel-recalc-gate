@@ -77,3 +77,23 @@ copy and reads the results back.
 - In presentation headers, color is a category code: same-type columns
   share a color, one color means one thing across all sheets, and a new
   category gets a new, recorded color — never an improvised one.
+
+## Generation, edit & blast-radius verification
+
+- **Write-then-readback anchor check**: after generating a workbook, read it
+  back and verify header labels, total row values, and key column positions on
+  every sheet (especially when a writer helper is reused across sheets with
+  different column offsets).
+- **Locate rows by business key, never hardcoded row numbers**: when patching
+  an existing workbook, look up target rows by entity/category name or primary
+  key — row numbers shift as sections are inserted or removed.
+- **Full-workbook blast-radius diff (`excel-diff`)**: after editing an existing
+  workbook, run `excel-diff before.xlsx after.xlsx` (optionally with
+  `--allow-sheets` and `--max-changed-cells`) to prove that only the intended
+  sheets and cells changed.
+- **Structural & content QC (`excel-qc`)**: run `excel-qc file.xlsx` to catch
+  placeholders (`TODO`/`TBD`), banned dynamic-array formulas, error literals,
+  missing `freeze_panes`, and numeric strings stored as text.
+- **Verify external workbooks before trusting**: never trust cached pivot
+  totals or stale formula caches from third-party files blindly — reconcile
+  key totals against raw source data first.

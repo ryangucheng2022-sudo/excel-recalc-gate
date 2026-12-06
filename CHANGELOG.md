@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.0 (2026-12-06)
+
+- **Structural & content QC (`excel-qc` / `bin/excel_qc.py`)**: checks `Print_Area`/`Print_Titles`, placeholder text (`TODO`/`TBD`/etc.), banned dynamic-array formulas, Excel error literals, missing `freeze_panes`, numeric strings stored as text, and optional `--require-notes`.
+- **Cell-by-cell blast-radius diff (`excel-diff` / `bin/excel_diff.py`)**: compares both formulas (`data_only=False`) and cached values (`data_only=True`) between two workbooks, with `--allow-sheets` and `--max-changed-cells` guardrails.
+- **Upgraded delivery standards**: added write-then-readback anchor verification, business-key row lookup, and blast-radius diff discipline to `docs/delivery-standards.md` and `SKILL.md`.
+- **Tests**: expanded to 15 offline + real-recalc tests.
+
+
 ## v1.0.1 (2026-11-05)
 
 - **Fix**: when LibreOffice (`soffice`) is missing from PATH, the tool now

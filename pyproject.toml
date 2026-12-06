@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "excel-recalc-gate"
-version = "1.0.0"
-description = "Pre-delivery formula-recalculation gate for Excel workbooks (LibreOffice headless)"
+version = "2.0.0"
+description = "Pre-delivery QA suite for Excel workbooks: headless LibreOffice formula recalc gate, structural QC audit, and cell-by-cell blast-radius diff"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
@@ -13,9 +13,11 @@ dependencies = ["openpyxl>=3.1"]
 
 [project.scripts]
 recalc-check = "recalc_check:main"
+excel-qc = "excel_qc:main"
+excel-diff = "excel_diff:main"
 
 [tool.setuptools]
-py-modules = ["recalc_check"]
+py-modules = ["recalc_check", "excel_qc", "excel_diff"]
 
 [tool.setuptools.package-dir]
 "" = "bin"
