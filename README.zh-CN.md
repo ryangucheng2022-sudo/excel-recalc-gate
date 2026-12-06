@@ -61,7 +61,18 @@
 
 ## 安装
 
-### 方式一：一行命令直接安装（推荐，不用先下载代码）
+### 方式一：复制给 AI 助手自动安装（最省事）
+
+直接把下面这段话发给 **Claude Code / Cursor / Codex / Antigravity**：
+
+```text
+请帮我安装并配置 excel-recalc-gate（仓库：https://github.com/ryangucheng2022-sudo/excel-recalc-gate）：
+1. 运行 `pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git` 并用 `recalc-check --help` 验证安装成功。
+2. 检查我电脑是否已安装 LibreOffice（`soffice`）；若未安装，按我的操作系统指导我安装，以便支持公式真实重算。
+3. 读取该仓库的 `SKILL.md` 与 `docs/delivery-standards.md`，以后每次生成或修改 `.xlsx` 交付前都先跑 `excel-qc`、`excel-diff` 和 `recalc-check`。
+```
+
+### 方式二：一行命令手动安装
 
 ```bash
 pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
@@ -74,15 +85,13 @@ pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
 recalc-check --help
 ```
 
-### 方式二：下载完整仓库（含建模规范清单与 `SKILL.md`）
+### 方式三：下载完整仓库（含建模规范清单与 `SKILL.md`）
 
 ```bash
 git clone https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
 cd excel-recalc-gate
 pip install .
 ```
-
-> **最省事的用法**：直接把本仓库链接发给 Claude Code / Cursor / Codex / Antigravity，让 AI 帮你完成安装并读取 [`SKILL.md`](SKILL.md)。
 
 **环境要求（大白话）**：
 - 电脑装有 **Python 3.9 或更高版本**（会自动装好 `openpyxl`）——即可运行 `excel-qc` 结构检查、`excel-diff` 对比和公式规则预检。

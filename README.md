@@ -61,7 +61,18 @@ Libraries like `openpyxl` write formulas **without cached values**. Until a real
 
 ## Install
 
-### Option 1: One-Line Install (Recommended — no manual download needed)
+### Option 1: Let Your AI Agent Install It (Easiest)
+
+Copy and paste this prompt into **Claude Code, Cursor, Codex, or Antigravity**:
+
+```text
+Please install and configure excel-recalc-gate from https://github.com/ryangucheng2022-sudo/excel-recalc-gate:
+1. Run `pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git` and verify with `recalc-check --help`.
+2. Check if LibreOffice (`soffice`) is installed on my machine; if missing, guide me to install it for my OS so full formula recalculation works.
+3. Register `SKILL.md` and `docs/delivery-standards.md` so every `.xlsx` workbook you create or edit passes `excel-qc`, `excel-diff`, and `recalc-check` before delivery.
+```
+
+### Option 2: One-Line Manual Install
 
 ```bash
 pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
@@ -74,15 +85,13 @@ Verify installation:
 recalc-check --help
 ```
 
-### Option 2: Download Full Repository (includes modeling checklist & `SKILL.md`)
+### Option 3: Download Full Repository (includes modeling checklist & `SKILL.md`)
 
 ```bash
 git clone https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
 cd excel-recalc-gate
 pip install .
 ```
-
-> **Easiest way for AI Agent users**: Paste this repo URL into Claude Code, Cursor, Codex, or Antigravity and ask it to install `excel-recalc-gate` and follow [`SKILL.md`](SKILL.md).
 
 **Requirements (in plain words)**:
 - **Python 3.9 or newer** (`openpyxl` is installed automatically) — enough for `excel-qc`, `excel-diff`, and formula rule linting.
