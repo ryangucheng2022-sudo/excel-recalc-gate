@@ -61,16 +61,32 @@
 
 ## 安装
 
+### 方式一：一行命令直接安装（推荐，不用先下载代码）
+
 ```bash
 pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
-# 安装后提供命令：recalc-check、excel-qc、excel-diff
+# 安装后直接提供三个命令：recalc-check、excel-qc、excel-diff
 ```
 
-也可以直接 clone 后运行 `python3 bin/recalc_check.py`、`python3 bin/excel_qc.py`、`python3 bin/excel_diff.py`。
+确认安装成功：
 
-**环境要求**：
-- Python `3.9+` 与 `openpyxl>=3.1`
-- PATH 上有 LibreOffice（`soffice`）用于完整重算（`excel-qc`、`excel-diff` 与 `recalc-check` 静态检查无需 `soffice`）
+```bash
+recalc-check --help
+```
+
+### 方式二：下载完整仓库（含建模规范清单与 `SKILL.md`）
+
+```bash
+git clone https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
+cd excel-recalc-gate
+pip install .
+```
+
+> **最省事的用法**：直接把本仓库链接发给 Claude Code / Cursor / Codex / Antigravity，让 AI 帮你完成安装并读取 [`SKILL.md`](SKILL.md)。
+
+**环境要求（大白话）**：
+- 电脑装有 **Python 3.9 或更高版本**（会自动装好 `openpyxl`）——即可运行 `excel-qc` 结构检查、`excel-diff` 对比和公式规则预检。
+- **LibreOffice**（免费开源办公软件）：如果你想让 `recalc-check` 真正重算所有公式并抓出 `#VALUE!`/`#DIV/0!` 等计算错误，电脑上需要安装 LibreOffice；没装时静态检查依然可用。
 
 ---
 

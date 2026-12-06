@@ -61,16 +61,32 @@ Libraries like `openpyxl` write formulas **without cached values**. Until a real
 
 ## Install
 
+### Option 1: One-Line Install (Recommended — no manual download needed)
+
 ```bash
 pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
-# Installs: recalc-check, excel-qc, excel-diff
+# Installs three commands: recalc-check, excel-qc, excel-diff
 ```
 
-Or clone and run `python3 bin/recalc_check.py`, `python3 bin/excel_qc.py`, `python3 bin/excel_diff.py` directly.
+Verify installation:
 
-**Requirements**:
-- Python `3.9+` with `openpyxl>=3.1`
-- LibreOffice (`soffice`) on `PATH` for full recalculation (`excel-qc`, `excel-diff`, and `recalc-check` lint checks work even without `soffice`)
+```bash
+recalc-check --help
+```
+
+### Option 2: Download Full Repository (includes modeling checklist & `SKILL.md`)
+
+```bash
+git clone https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
+cd excel-recalc-gate
+pip install .
+```
+
+> **Easiest way for AI Agent users**: Paste this repo URL into Claude Code, Cursor, Codex, or Antigravity and ask it to install `excel-recalc-gate` and follow [`SKILL.md`](SKILL.md).
+
+**Requirements (in plain words)**:
+- **Python 3.9 or newer** (`openpyxl` is installed automatically) — enough for `excel-qc`, `excel-diff`, and formula rule linting.
+- **LibreOffice** (free, open-source): install it if you want `recalc-check` to recalculate every formula and catch `#VALUE!`/`#DIV/0!` errors on a real spreadsheet engine. Without LibreOffice, structure and formula rule checks still work.
 
 ---
 
