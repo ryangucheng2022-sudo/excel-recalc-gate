@@ -85,12 +85,6 @@ Verify installation:
 recalc-check --help
 ```
 
-**Install the AI Agent Skill via `skills.sh`** (optional, works alongside the `pip install` CLI above):
-
-```bash
-npx skills add ryangucheng2022-sudo/excel-recalc-gate
-```
-
 ### Option 3: Download Full Repository (includes modeling checklist & `SKILL.md`)
 
 ```bash
