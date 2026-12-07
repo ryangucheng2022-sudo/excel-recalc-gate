@@ -85,6 +85,12 @@ pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
 recalc-check --help
 ```
 
+**通过 `skills.sh` 一行安装 AI Agent 技能**（可选，配合上方 `pip install` 命令行工具使用）：
+
+```bash
+npx skills add ryangucheng2022-sudo/excel-recalc-gate
+```
+
 ### 方式三：下载完整仓库（含建模规范清单与 `SKILL.md`）
 
 ```bash
