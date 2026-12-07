@@ -9,9 +9,9 @@ Pre-delivery QA suite for generated or edited Excel workbooks (`recalc-check`, `
 
 ## Prerequisites
 
-1. **Verify CLI**: run `recalc-check --help`. If missing, install from inside this skill package directory:
+1. **Verify CLI**: run `recalc-check --help`. If missing, install via `pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git` (or `pip install .` inside this skill package directory):
    ```bash
-   pip install .
+   pip install git+https://github.com/ryangucheng2022-sudo/excel-recalc-gate.git
    ```
    (Installs `recalc-check`, `excel-qc`, and `excel-diff`.)
 2. **LibreOffice (`soffice`)**: `recalc-check` uses headless LibreOffice to recalculate formulas on a temp copy; `excel-qc` and `excel-diff` work even without LibreOffice.

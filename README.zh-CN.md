@@ -160,6 +160,19 @@ python3 -m unittest discover -s tests -v
 
 ---
 
+## 作者更多工程技能（by `ryan.song`）
+
+如果你需要配套的财务、BI 与企业办公自动化技能，欢迎在 **支付宝 Skill Pay** 获取以下买断制工具：
+
+| 技能 | 解决什么问题 |
+| :--- | :--- |
+| **`finreport-cli`** | A 股与美股 SEC EDGAR 正式财报一键提取、单季拆分与多公司同行对标（Excel + JSON）。 |
+| **`powerbi-agent-kit`** | Power BI 全生命周期工程套件：`.pbix` 逆向拆解、PBIP（`TMDL`+`PBIR`）行号索引、14+ 质量门禁与自动化 DAX/截图验收。 |
+| **`outlook-cn-agent`** | 国内世纪互联版 Microsoft 365 / Outlook（`partner.outlook.cn`）本地零依赖邮箱与日程助手，免 IT 审批、`--dry-run` 写前保护。 |
+| **`win-remote-bridge`** | Mac/Linux 安全遥控 Windows 桌面桥接器（UTF-8 PowerShell、`tar`-over-SSH 同步、Session 1 GUI 穿透与高危命令拦截）。 |
+
+---
+
 ## 版本与开源协议
 
 - 当前版本：**v2.0.0** —— 见 [CHANGELOG.md](CHANGELOG.md)

@@ -160,6 +160,19 @@ python3 -m unittest discover -s tests -v
 
 ---
 
+## More AI Agent Skills by `ryan.song`
+
+Looking for complementary engineering skills for finance, BI, and enterprise automation? The following commercial skills are available via **Alipay Skill Pay**:
+
+| Skill | What It Solves |
+| :--- | :--- |
+| **`finreport-cli`** | One-command China A-share & US SEC EDGAR XBRL formal financial statements + peer comparison (Excel & JSON). |
+| **`powerbi-agent-kit`** | Full-lifecycle Power BI CLI & skill: `.pbix` reverse-engineering, PBIP (`TMDL`+`PBIR`) line indexing, 14+ quality gates, and automated DAX/screenshot verification. |
+| **`outlook-cn-agent`** | Local, zero-dependency Microsoft 365 China (21Vianet / `partner.outlook.cn`) Outlook mail & calendar CLI with device-code auth and `--dry-run` safety. |
+| **`win-remote-bridge`** | Safe SSH + Session 1 GUI bridge for macOS/Linux AI agents controlling Windows hosts (UTF-8 PowerShell, `tar`-over-SSH sync, command guardrails). |
+
+---
+
 ## Version & License
 
 - Version: **v2.0.0** — see [CHANGELOG.md](CHANGELOG.md)
